@@ -2,14 +2,14 @@
 
 type Op = '+' | '*' | 'tanh' | 'pow' | 'leaf';
 
-class Value {
+export class Value {
   data: number;
   grad: number;
   _prev: Set<Value>;
   _op: Op;
   _backward: () => void;
 
-  constructor(data: number, children: Value[] = [], op: Op = 'leaf') {
+  constructor(data: number, children: Value[] = [], op: Op = "leaf") {
     this.data = data;
     this.grad = 0.0;
     this._prev = new Set(children);
@@ -21,28 +21,28 @@ class Value {
 
   add(other: Value | number): Value {
     const o = other instanceof Value ? other : new Value(other);
-    const out = new Value(this.data + o.data, [this, o], '+');
+    const out = new Value(this.data + o.data, [this, o], "+");
 
     out._backward = () => {
       this.grad += out.grad; // d(out)/d(this) = 1
-      o.grad += out.grad;    // d(out)/d(o)    = 1
+      o.grad += out.grad; // d(out)/d(o)    = 1
     };
     return out;
   }
 
   mul(other: Value | number): Value {
     const o = other instanceof Value ? other : new Value(other);
-    const out = new Value(this.data * o.data, [this, o], '*');
+    const out = new Value(this.data * o.data, [this, o], "*");
 
     out._backward = () => {
-      this.grad += o.data * out.grad;    // d(out)/d(this) = o.data
-      o.grad += this.data * out.grad;    // d(out)/d(o)    = this.data
+      this.grad += o.data * out.grad; // d(out)/d(this) = o.data
+      o.grad += this.data * out.grad; // d(out)/d(o)    = this.data
     };
     return out;
   }
 
   pow(exponent: number): Value {
-    const out = new Value(Math.pow(this.data, exponent), [this], 'pow');
+    const out = new Value(Math.pow(this.data, exponent), [this], "pow");
 
     out._backward = () => {
       // d(x^n)/dx = n * x^(n-1)
@@ -62,7 +62,7 @@ class Value {
 
   tanh(): Value {
     const t = Math.tanh(this.data);
-    const out = new Value(t, [this], 'tanh');
+    const out = new Value(t, [this], "tanh");
 
     out._backward = () => {
       // d(tanh(x))/dx = 1 - tanh(x)^2
@@ -104,7 +104,7 @@ function randomWeight(): number {
   return Math.random() * 2 - 1; // uniform between -1 and 1
 }
 
-class Neuron {
+export class Neuron {
   w: Value[];
   b: Value;
 
@@ -131,7 +131,7 @@ class Neuron {
 // LAYER — a collection of neurons, all seeing the same input
 
 
-class Layer {
+export class Layer {
   neurons: Neuron[];
 
   constructor(nin: number, nout: number) {
@@ -151,7 +151,7 @@ class Layer {
 //  MLP — a stack of layers (Multi-Layer Perceptron)
 
 
-class MLP {
+export class MLP {
   layers: Layer[];
 
   constructor(nin: number, nouts: number[]) {
